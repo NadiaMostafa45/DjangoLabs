@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Trainee List</h2>
+<a href="/add/">Add Trainee</a>
+<table>
+  <tr>
+    <th>Name</th>
+    <th>Age</th>
+    <th>Email</th>
+    {% for trainee in trainees %}
+    <tr>
+    <td>{{ trainee.name }}</td>
+    <td>{{ trainee.age }}</td>
+    <td>{{ trainee.email }}</td>
+    <td>
+      <a href="/detail/{{ trainee.id }}">View</a>
+   <a href="/update/{{ trainee.id }}">Edit</a>
+      <a href="/delete/{{ trainee.id }}">Delete</a>
+    </td>
+    </tr>
+    {%endfor%}
+  </tr>
+</table>
+{% endblock %}
