@@ -19,23 +19,10 @@ from django.urls import path
 from flask import views
 
 
-from trainee.views import (
-    TraineeUpdateView,
-    trainee_list,
-    add_trainee,
-    trainee_detail,
-    
-)
-from trainee.views import TraineeDeleteView
 
+from trainee.views import trainee_api, trainee_detail_api
 urlpatterns = [
-    path('admin/', admin.site.urls),
-    path('',trainee_list,name='trainee_list'),
-    path('add/',add_trainee,name='add_trainee'),
-   path('detail/<int:id>/', trainee_detail, name='detail'),
 
-
-path('update/<int:pk>/', TraineeUpdateView.as_view(), name='update_trainee'),
-    path('delete/<int:pk>/', TraineeDeleteView.as_view(), name='delete_trainee'),
-    
+path('api/trainee/',trainee_api),
+path('api/trainee/<int:id>/',trainee_detail_api),
 ]

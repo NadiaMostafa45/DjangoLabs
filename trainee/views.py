@@ -1,36 +1,38 @@
-from django.shortcuts import render,redirect
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
 from .models import Trainee
-from  django.views.generic import UpdateView
-from django.urls import reverse_lazy
-from django.views.generic import DeleteView
+from .serializers import TraineeSerializer
 
+@api_view([
+    'GET','POST'
+])
+def trainee_api(request):
+    if(request.method=='GET'):
+        trainee=Trainee.objects.all()
+        serializer=TraineeSerializer(trainee,many=True)
+        return Response(serializer.data)
+    elif(request.method=='POST'):
+        serializer=TraineeSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=201)
+    return Response(serializer.errors, status=400)
+@api_view([
+    'GET','PUT','DELETE'
+])
 
-# Create your views here.
-def trainee_list(request):
-    trainees=Trainee.objects.all();
-    return render(request,'trainee/list.html',{'trainees':trainees})
-
-
-def  add_trainee(request):
-    if request.method=='POST':
-        name=request.POST['name']
-        email=request.POST['email']
-        age=request.POST['age']
-        Trainee.objects.create(name=name,email=email,age=age)
-        return redirect('trainee_list')
-    return render(request, 'trainee/add.html')
-
-def trainee_detail(request, id):
-    t = Trainee.objects.get(id=id)
-    return render(request, 'trainee/detail.html', {'t': t})
-
-class TraineeUpdateView(UpdateView):
-    model=Trainee
-    template_name = 'trainee/update.html' 
-    fields=['name','email','age']
-    success_url=reverse_lazy('trainee_list')
-
-class TraineeDeleteView(DeleteView):
-    model = Trainee
-    template_name = 'trainee/delete.html'
-    success_url = reverse_lazy('trainee_list')
+def trainee_detail_api(request,id):
+    trainee=Trainee.objects.get(id=id)
+    if(request.method=='GET'):
+        serializer=TraineeSerializer(trainee)
+        return Response(serializer.data)
+    elif(request.method=='PUT'):
+        serializer=TraineeSerializer(trainee,data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+    elif(request.method=='DELETE'):
+        trainee.delete()
+        return Response(status=204)
+    else:
+        return Response(serializer.errors, status=400)
